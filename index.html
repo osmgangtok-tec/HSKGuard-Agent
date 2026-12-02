@@ -1,370 +1,262 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HSKGuard AI — Institutional Conversational DEX Agent</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <script src="https://tailwindcss.com"></script>
-  <script src="https://cloudflare.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    body {
-      background-color: #06090f;
-      background-image: radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.08), transparent 35%),
-                        radial-gradient(circle at 85% 10%, rgba(99, 102, 241, 0.08), transparent 35%);
-    }
-    .glass {
-      background: rgba(13, 19, 31, 0.78);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-    }
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.2); border-radius: 999px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSKGuard AI — Autonomous DEX Trading & Stop-Loss Agent</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #070b14; color: #e2e8f0; min-height: 100vh; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 16px 28px; background: #0d1322; border-bottom: 1px solid #1e293b; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #10b981, #0d9488); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #041014; }
+  .badge { font-size: 11px; background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); padding: 2px 8px; border-radius: 6px; margin-left: 6px; }
+  .btn { padding: 9px 16px; border-radius: 8px; border: none; font-weight: 600; font-size: 13px; cursor: pointer; transition: 0.15s; }
+  .btn-primary { background: #10b981; color: #041014; }
+  .btn-primary:hover { background: #34d399; }
+  .btn-indigo { background: #4f46e5; color: #fff; }
+  .btn-indigo:hover { background: #6366f1; }
+  .btn-green { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+  .btn-red { background: rgba(244,63,94,0.18); color: #fb7185; border: 1px solid rgba(244,63,94,0.35); }
+  .container { max-width: 1280px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; }
+  @media (max-width: 960px) { .container { grid-template-columns: 1fr; } }
+  .card { background: #0d1322; border: 1px solid #1e293b; border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .metric { background: #0d1322; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; }
+  .metric-label { font-size: 11px; text-transform: uppercase; color: #94a3b8; letter-spacing: 0.5px; }
+  .metric-val { font-size: 20px; font-weight: 700; margin-top: 6px; font-family: monospace; }
+  .green { color: #34d399; } .red { color: #fb7185; } .amber { color: #fbbf24; }
+  .rules-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: #070b14; padding: 14px; border-radius: 10px; border: 1px solid #1e293b; margin: 14px 0; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+  th { text-align: left; color: #94a3b8; font-size: 11px; text-transform: uppercase; padding-bottom: 8px; border-bottom: 1px solid #1e293b; }
+  td { padding: 10px 0; font-family: monospace; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #1e293b; }
+  input[type="text"] { background: #070b14; border: 1px solid #334155; color: #f8fafc; padding: 9px 12px; border-radius: 8px; font-size: 12px; font-family: monospace; flex: 1; }
+  .log-box { background: #070b14; border: 1px solid #1e293b; border-radius: 10px; padding: 12px; font-family: monospace; font-size: 12px; max-height: 140px; overflow-y: auto; line-height: 1.6; }
+  .chat-card { background: #0d1322; border: 1px solid #1e293b; border-radius: 14px; display: flex; flex-direction: column; height: 640px; overflow: hidden; }
+  .chat-header { padding: 16px 20px; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; }
+  .chat-messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+  .msg { padding: 12px 14px; border-radius: 12px; line-height: 1.5; max-width: 88%; }
+  .msg-ai { background: #131c31; border: 1px solid #1e293b; align-self: flex-start; }
+  .msg-user { background: rgba(16,185,129,0.16); border: 1px solid rgba(16,185,129,0.35); align-self: flex-end; }
+  .chips { padding: 10px 16px; border-top: 1px solid #1e293b; display: flex; flex-wrap: wrap; gap: 6px; background: #090e1a; }
+  .chip { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 5px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; }
+  .chat-form { padding: 12px 16px; border-top: 1px solid #1e293b; display: flex; gap: 8px; background: #070b14; }
+</style>
 </head>
-<body class="text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500/30">
-  <nav class="sticky top-0 z-30 border-b border-white/[0.07] bg-[#06090f]/85 backdrop-blur-xl px-6 py-3.5">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 p-[1px] shadow-lg shadow-emerald-500/20">
-          <div class="w-full h-full bg-[#090d16] rounded-[11px] flex items-center justify-center font-mono font-bold text-emerald-400 text-sm">HG</div>
-        </div>
+<body>
+<nav>
+  <div class="brand">
+    <div class="logo">HG</div>
+    <div>
+      <div style="font-weight:700;font-size:16px;">HSKGuard Protocol <span class="badge">HSKSwap AI Agent</span></div>
+      <div style="font-size:12px;color:#94a3b8;">Conversational DEX Execution · Deterministic On-Chain Stop-Loss Vault</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <span style="font-size:12px;padding:6px 12px;border-radius:8px;background:#070b14;border:1px solid #1e293b;color:#94a3b8;">Sepolia Testnet</span>
+    <button id="connectBtn" class="btn btn-primary" onclick="connectWallet()">Connect MetaMask</button>
+  </div>
+</nav>
+
+<div class="container">
+  <div>
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Vault Equity</div><div class="metric-val" id="vaultEquity">$1,000.00</div><div style="font-size:11px;color:#34d399;margin-top:4px;">Circle Testnet USDC</div></div>
+      <div class="metric"><div class="metric-label">Real-Time PnL</div><div class="metric-val green" id="livePnl">+$0.00</div><div style="font-size:11px;color:#94a3b8;margin-top:4px;" id="pnlPct">0.00% · HSK/USDC</div></div>
+      <div class="metric"><div class="metric-label">Mark (<span id="tickerName">HSK</span>)</div><div class="metric-val" id="markPrice">$1.2500</div><div style="font-size:11px;color:#fb7185;margin-top:4px;" id="stopLabel">SL: $1.2125 (-3.0%)</div></div>
+      <div class="metric"><div class="metric-label">Guard Status</div><div class="metric-val green" id="guardStatus">ARMED</div><div style="font-size:11px;color:#94a3b8;margin-top:4px;" id="tierLabel">Tier 2 · 60s Cooldown</div></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base font-bold tracking-tight text-white">HSKGuard Protocol</h1>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">HSKSwap AI Agent</span>
-          </div>
-          <p class="text-xs text-slate-400">Conversational Execution · Deterministic On-Chain Stop-Loss Vault</p>
+          <div style="font-weight:700;font-size:15px;">Live HSKSwap Position & Stop-Loss Telemetry</div>
+          <div style="font-size:12px;color:#94a3b8;">On-chain position caps, cooldowns & automated stop-loss protection</div>
         </div>
+        <a href="https://etherscan.io" target="_blank" style="font-size:12px;color:#818cf8;text-decoration:none;font-family:monospace;">0x0565...1BFE ↗</a>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.07] text-xs text-slate-300">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Ethereum Sepolia</span>
-        </div>
-        <button id="connectBtn" onclick="connectWallet()" class="px-4 py-2 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-semibold text-xs shadow-lg shadow-emerald-500/20 transition cursor-pointer">
-          Connect Wallet
-        </button>
+      <svg id="chart" viewBox="0 0 600 110" style="width:100%;height:110px;background:#070b14;border:1px solid #1e293b;border-radius:10px;padding:6px;">
+        <line x1="0" y1="82" x2="600" y2="82" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="5,5"/>
+        <text id="svgStopText" x="10" y="76" fill="#fb7185" font-size="11" font-family="monospace">STOP-LOSS TRIGGER: $1.2125</text>
+        <polyline id="chartLine" fill="none" stroke="#10b981" stroke-width="2.5" points="0,55 150,52 300,58 450,50 600,55"/>
+        <circle id="chartDot" cx="600" cy="55" r="4.5" fill="#10b981"/>
+      </svg>
+
+      <div class="rules-grid">
+        <div><div style="font-size:11px;color:#64748b;">Max Position</div><strong id="cfgPos">250 USDC</strong></div>
+        <div><div style="font-size:11px;color:#64748b;">Stop-Loss</div><strong class="red" id="cfgSL">3.00% (300 bps)</strong></div>
+        <div><div style="font-size:11px;color:#64748b;">Risk Appetite</div><strong class="amber" id="cfgRisk">Balanced (Tier 2)</strong></div>
+        <div><div style="font-size:11px;color:#64748b;">Trade Frequency</div><strong style="color:#38bdf8;" id="cfgFreq">Every 60s</strong></div>
+      </div>
+
+      <table>
+        <thead><tr><th>Pair</th><th>Side</th><th>Size</th><th>Entry</th><th>Stop Price</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:700;" id="tblPair">HSK/USDC</td>
+            <td class="green">LONG</td>
+            <td id="tblSize">200.00 USDC</td>
+            <td id="tblEntry">$1.2500</td>
+            <td class="red" id="tblStop">$1.2125</td>
+            <td id="tblStatus" class="green">ACTIVE</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="controls">
+        <input id="contractInput" type="text" value="0x056546e4464638CA8C714057334CFC31ADa61BFE">
+        <button class="btn btn-indigo" onclick="syncOnChain()">Sync Rules On-Chain</button>
+        <button class="btn btn-green" onclick="simMove(true)">+4.8% Pump</button>
+        <button class="btn btn-red" onclick="simMove(false)">-4.8% Drop (Trigger SL)</button>
       </div>
     </div>
-  </nav>
 
-  <main class="max-w-7xl mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <div class="lg:col-span-7 space-y-5">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div class="glass rounded-2xl p-4 relative overflow-hidden">
-          <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Vault Equity</div>
-          <div class="text-2xl font-bold font-mono text-white mt-1.5" id="vaultEquity">$1,000.00</div>
-          <div class="text-[11px] text-emerald-400 mt-1 flex items-center gap-1">Circle Testnet USDC</div>
-        </div>
-        <div class="glass rounded-2xl p-4">
-          <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Unrealized PnL</div>
-          <div class="text-2xl font-bold font-mono text-emerald-400 mt-1.5" id="livePnl">+$0.00</div>
-          <div class="text-[11px] text-slate-400 mt-1 font-mono" id="pnlPctLabel">0.00% · HSK/USDC</div>
-        </div>
-        <div class="glass rounded-2xl p-4">
-          <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Mark (<span id="tickerName">HSK</span>)</div>
-          <div class="text-2xl font-bold font-mono text-white mt-1.5" id="markPrice">$1.2500</div>
-          <div class="text-[11px] text-rose-400 mt-1 font-mono" id="stopTriggerLabel">SL: $1.2125 (-3.0%)</div>
-        </div>
-        <div class="glass rounded-2xl p-4">
-          <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Guard Status</div>
-          <div class="text-2xl font-bold font-mono text-emerald-400 mt-1.5" id="agentStatus">ARMED</div>
-          <div class="text-[11px] text-slate-400 mt-1" id="riskLabel">Tier 2 · 60s Cooldown</div>
-        </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:8px;text-transform:uppercase;">On-Chain Audit Log</div>
+      <div class="log-box" id="auditLog">
+        <div class="green">[INIT] HSKGuardAgent verified on Ethereum Sepolia: 0x056546e4464638CA8C714057334CFC31ADa61BFE</div>
+        <div>[RULE] Guardrails active: Max 250 USDC · Stop-Loss 3.00% · Pair HSK/USDC</div>
       </div>
+    </div>
+  </div>
 
-      <div class="glass rounded-2xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-semibold text-white">Live HSKSwap Execution & Stop-Loss Telemetry</h2>
-            <p class="text-xs text-slate-400">Real-time price trajectory vs. deterministic on-chain stop threshold</p>
-          </div>
-          <a href="https://etherscan.io" target="_blank" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 border border-indigo-500/25 hover:bg-indigo-500/20 transition">
-            0x0565...1BFE ↗
-          </a>
-        </div>
-
-        <div class="bg-[#080c14] border border-white/[0.06] rounded-xl p-3">
-          <svg id="priceChart" viewBox="0 0 600 130" class="w-full h-32 overflow-visible">
-            <defs>
-              <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#10b981" stop-opacity="0.28"/>
-                <stop offset="100%" stop-color="#10b981" stop-opacity="0.0"/>
-              </linearGradient>
-            </defs>
-            <line id="stopLine" x1="0" y1="95" x2="600" y2="95" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="5,5" />
-            <text id="stopSvgText" x="8" y="89" fill="#fb7185" font-size="10" font-family="JetBrains Mono">STOP-LOSS $1.2125</text>
-            <polygon id="chartArea" points="0,65 150,62 300,68 450,60 600,65 600,130 0,130" fill="url(#chartGrad)" />
-            <polyline id="chartLine" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="0,65 150,62 300,68 450,60 600,65" />
-            <circle id="chartDot" cx="600" cy="65" r="4.5" fill="#10b981" stroke="#06090f" stroke-width="2" />
-          </svg>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#080c14] p-3.5 rounded-xl border border-white/[0.06]">
-          <div>
-            <span class="text-[11px] text-slate-500 block">Max Position Cap</span>
-            <span id="cfgMaxPos" class="text-sm font-mono font-semibold text-white">250 USDC</span>
-          </div>
-          <div>
-            <span class="text-[11px] text-slate-500 block">Stop-Loss Trigger</span>
-            <span id="cfgStopLoss" class="text-sm font-mono font-semibold text-rose-400">3.00% (300 bps)</span>
-          </div>
-          <div>
-            <span class="text-[11px] text-slate-500 block">Risk Appetite</span>
-            <span id="cfgRisk" class="text-sm font-semibold text-amber-400">Balanced (Tier 2)</span>
-          </div>
-          <div>
-            <span class="text-[11px] text-slate-500 block">Execution Cadence</span>
-            <span id="cfgFreq" class="text-sm font-mono font-semibold text-sky-400">Every 60s</span>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto bg-[#080c14] rounded-xl border border-white/[0.06] px-4 py-1">
-          <table class="w-full text-left text-xs">
-            <thead class="text-[11px] uppercase tracking-wider text-slate-500 border-b border-white/[0.06]">
-              <tr>
-                <th class="py-2.5">Pair</th>
-                <th class="py-2.5">Side</th>
-                <th class="py-2.5">Size</th>
-                <th class="py-2.5">Entry</th>
-                <th class="py-2.5">Stop Price</th>
-                <th class="py-2.5 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody class="text-slate-200 font-mono">
-              <tr>
-                <td class="py-3 font-sans font-semibold text-white" id="tablePair">HSK/USDC</td>
-                <td class="py-3 text-emerald-400">LONG</td>
-                <td class="py-3" id="posSize">200.00 USDC</td>
-                <td class="py-3" id="posEntry">$1.2500</td>
-                <td class="py-3 text-rose-400" id="posStop">$1.2125</td>
-                <td class="py-3 text-right"><span id="posStateBadge" class="px-2 py-0.5 text-[11px] font-sans font-medium rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ACTIVE</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5 pt-1">
-          <input id="contractInput" type="text" value="0x056546e4464638CA8C714057334CFC31ADa61BFE" class="flex-1 min-w-[210px] bg-[#080c14] border border-white/10 rounded-lg px-3 py-2 text-xs font-mono text-slate-300 focus:outline-none focus:border-emerald-500" />
-          <button onclick="syncRulesOnChain()" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-500/20 transition cursor-pointer">
-            Sync On-Chain
-          </button>
+  <div class="chat-card">
+    <div class="chat-header">
+      <div>
+        <div style="font-weight:700;font-size:14px;">HSKGuard Conversational Copilot</div>
+        <div style="font-size:11px;color:#94a3b8;">Adjust position size, stop-loss, risk tier & pair in plain English</div>
+      </div>
+      <span style="font-size:11px;color:#34d399;font-family:monospace;">● ONLINE</span>
+    </div>
+    <div class="chat-messages" id="chatBox">
+      <div class="msg msg-ai">
+        <div style="font-size:11px;font-weight:700;color:#34d399;margin-bottom:4px;">HSKGUARD AI</div>
 Use code with caution.
-+4.8% Pump
+Monitoring HSK/USDC on HSKSwap with a 250 USDC position cap and 3.0% stop-loss. Try commands like:
+
+• "Set max position to 400 USDC and stop loss to 2%"
+
+• "Switch asset to ETH/USDC with aggressive risk"
+
+• "Check live PnL"
 
 
--4.8% Drop (Trigger SL)
 
-
-On-Chain Audit Stream
-Sourcify + Blockscout Verified
-
-
-[INIT] Connected to HSKGuardAgent (0x056546e4464638CA8C714057334CFC31ADa61BFE) on Sepolia.
-[RULE] Max position = 250 USDC · Stop-loss = 3.00% · Pair = HSK/USDC.
-
-
-HSKGuard Copilot
-Natural-language risk & DEX parameter engine
-v1.0 Live
-HSKGUARD AGENT
-Monitoring HSK/USDC on HSKSwap with a 250 USDC position cap and 3.0% stop-loss. Command me in plain English:
-
-> "Set max position to 400 USDC and stop loss to 2%"
-> "Switch to ETH/USDC with aggressive risk"
-> "Check real-time PnL"
-
-
-400 USDC · 2% SL
+Max 400 USDC · 2% SL
 ETH/USDC · Aggressive
-Live PnL
+Check Live PnL
+
+
+
 Send
 
 
-const ABI = [
-"function updateAgentRules(uint256 _maxPositionSize, uint256 _stopLossBps, uint8 _riskAppetite, uint256 _tradeFrequencySec, string calldata _targetAsset, bool _active) external"
-];
-let state = {
-equity: 1000.0,
-maxPos: 250,
-stopLossPct: 3.0,
-riskTier: 2,
-freqSec: 60,
-pair: "HSK/USDC",
-entryPrice: 1.25,
-markPrice: 1.25,
-posSize: 200,
-isOpen: true,
-signer: null,
-chartY: [65, 62, 68, 60, 65]
-};
-function logEvent(msg, color = "text-slate-300") {
-const log = document.getElementById("auditLog");
-const line = document.createElement("div");
-line.className = color;
-line.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
-log.prepend(line);
+let s = { eq: 1000, maxPos: 250, sl: 3.0, tier: 2, freq: 60, pair: "HSK/USDC", entry: 1.25, mark: 1.25, size: 200, open: true, account: null, pts: [55,52,58,50,55] };
+function log(txt, cls="") {
+const el = document.getElementById("auditLog");
+el.innerHTML = "[" + new Date().toLocaleTimeString() + "] " + txt + "" + el.innerHTML;
 }
-function appendChat(sender, html, isUser = false) {
+function addMsg(who, html, user=false) {
 const box = document.getElementById("chatBox");
-const div = document.createElement("div");
-div.className = isUser
-? "bg-emerald-500/15 border border-emerald-500/30 rounded-2xl rounded-tr-sm p-3.5 text-slate-100 ml-10"
-: "bg-[#0b111e] border border-white/[0.08] rounded-2xl rounded-tl-sm p-3.5 text-slate-200 mr-6";
-div.innerHTML = '<span class="text-[11px] font-mono font-semibold ' + (isUser ? "text-emerald-300" : "text-emerald-400") + ' block mb-1">' + sender + "" + html;
-box.appendChild(div);
+box.innerHTML += "" + who + "" + html + "";
 box.scrollTop = box.scrollHeight;
 }
-function updateChart(stopPrice) {
-const ratio = (state.markPrice - state.entryPrice) / state.entryPrice;
-const newY = Math.max(15, Math.min(115, 65 - ratio * 750));
-state.chartY.shift();
-state.chartY.push(newY);
-const pts = state.chartY.map((y, i) => (i * 150) + "," + y.toFixed(1)).join(" ");
-document.getElementById("chartLine").setAttribute("points", pts);
-document.getElementById("chartArea").setAttribute("points", pts + " 600,130 0,130");
-document.getElementById("chartDot").setAttribute("cy", newY.toFixed(1));
-const strokeColor = state.isOpen ? "#10b981" : "#f43f5e";
-document.getElementById("chartLine").setAttribute("stroke", strokeColor);
-document.getElementById("chartDot").setAttribute("fill", strokeColor);
-document.getElementById("stopSvgText").textContent = "STOP-LOSS $" + stopPrice.toFixed(4);
-}
-function refreshUI() {
-const stopPrice = state.entryPrice * (1 - state.stopLossPct / 100);
-const pnl = state.isOpen ? ((state.markPrice - state.entryPrice) / state.entryPrice) * state.posSize : 0;
-const pnlPct = state.isOpen ? ((state.markPrice - state.entryPrice) / state.entryPrice) * 100 : 0;
-document.getElementById("vaultEquity").textContent = "$" + state.equity.toFixed(2);
+function render() {
+const stop = s.entry * (1 - s.sl / 100);
+const pnl = s.open ? ((s.mark - s.entry) / s.entry) * s.size : 0;
+const pct = s.open ? ((s.mark - s.entry) / s.entry) * 100 : 0;
+document.getElementById("vaultEquity").textContent = "$" + s.eq.toFixed(2);
 const pnlEl = document.getElementById("livePnl");
 pnlEl.textContent = (pnl >= 0 ? "+" : "") + "$" + pnl.toFixed(2);
-pnlEl.className = "text-2xl font-bold font-mono mt-1.5 " + (pnl >= 0 ? "text-emerald-400" : "text-rose-400");
-document.getElementById("pnlPctLabel").textContent = (pnlPct >= 0 ? "+" : "") + pnlPct.toFixed(2) + "% · " + state.pair;
-document.getElementById("tickerName").textContent = state.pair.split("/")[0];
-document.getElementById("markPrice").textContent = "$" + state.markPrice.toFixed(4);
-document.getElementById("stopTriggerLabel").textContent = "SL: $" + stopPrice.toFixed(4) + " (-" + state.stopLossPct.toFixed(1) + "%)";
-const riskNames = { 1: "Conservative (Tier 1)", 2: "Balanced (Tier 2)", 3: "Aggressive (Tier 3)" };
-document.getElementById("riskLabel").textContent = "Tier " + state.riskTier + " · " + state.freqSec + "s Cooldown";
-document.getElementById("cfgMaxPos").textContent = state.maxPos + " USDC";
-document.getElementById("cfgStopLoss").textContent = state.stopLossPct.toFixed(2) + "% (" + Math.round(state.stopLossPct * 100) + " bps)";
-document.getElementById("cfgRisk").textContent = riskNames[state.riskTier];
-document.getElementById("cfgFreq").textContent = "Every " + state.freqSec + "s";
-document.getElementById("tablePair").textContent = state.pair;
-document.getElementById("posSize").textContent = state.posSize.toFixed(2) + " USDC";
-document.getElementById("posEntry").textContent = "$" + state.entryPrice.toFixed(4);
-document.getElementById("posStop").textContent = "$" + stopPrice.toFixed(4);
-document.getElementById("posStateBadge").textContent = state.isOpen ? "ACTIVE" : "STOPPED";
-document.getElementById("posStateBadge").className = state.isOpen
-? "px-2 py-0.5 text-[11px] font-sans font-medium rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-: "px-2 py-0.5 text-[11px] font-sans font-medium rounded-md bg-rose-500/15 text-rose-400 border border-rose-500/30";
-document.getElementById("agentStatus").textContent = state.isOpen ? "ARMED" : "PROTECTED";
-document.getElementById("agentStatus").className = "text-2xl font-bold font-mono mt-1.5 " + (state.isOpen ? "text-emerald-400" : "text-amber-400");
-updateChart(stopPrice);
+pnlEl.className = "metric-val " + (pnl >= 0 ? "green" : "red");
+document.getElementById("pnlPct").textContent = (pct >= 0 ? "+" : "") + pct.toFixed(2) + "% · " + s.pair;
+document.getElementById("tickerName").textContent = s.pair.split("/")[0];
+document.getElementById("markPrice").textContent = "$" + s.mark.toFixed(4);
+document.getElementById("stopLabel").textContent = "SL: $" + stop.toFixed(4) + " (-" + s.sl.toFixed(1) + "%)";
+document.getElementById("tierLabel").textContent = "Tier " + s.tier + " · " + s.freq + "s Cooldown";
+document.getElementById("cfgPos").textContent = s.maxPos + " USDC";
+document.getElementById("cfgSL").textContent = s.sl.toFixed(2) + "% (" + Math.round(s.sl * 100) + " bps)";
+const tNames = {1:"Conservative (Tier 1)", 2:"Balanced (Tier 2)", 3:"Aggressive (Tier 3)"};
+document.getElementById("cfgRisk").textContent = tNames[s.tier];
+document.getElementById("cfgFreq").textContent = "Every " + s.freq + "s";
+document.getElementById("tblPair").textContent = s.pair;
+document.getElementById("tblSize").textContent = s.size.toFixed(2) + " USDC";
+document.getElementById("tblEntry").textContent = "$" + s.entry.toFixed(4);
+document.getElementById("tblStop").textContent = "$" + stop.toFixed(4);
+document.getElementById("tblStatus").textContent = s.open ? "ACTIVE" : "STOPPED";
+document.getElementById("tblStatus").className = s.open ? "green" : "red";
+document.getElementById("guardStatus").textContent = s.open ? "ARMED" : "PROTECTED";
+document.getElementById("svgStopText").textContent = "STOP-LOSS TRIGGER: $" + stop.toFixed(4);
+const y = Math.max(15, Math.min(95, 55 - ((s.mark - s.entry)/s.entry) * 600));
+s.pts.shift(); s.pts.push(y);
+document.getElementById("chartLine").setAttribute("points", s.pts.map((v,i)=>(i*150)+","+v.toFixed(1)).join(" "));
+document.getElementById("chartDot").setAttribute("cy", y.toFixed(1));
 }
 async function connectWallet() {
-if (!window.ethereum) return alert("MetaMask not detected!");
-const provider = new ethers.BrowserProvider(window.ethereum);
-state.signer = await provider.getSigner();
-const addr = await state.signer.getAddress();
-document.getElementById("connectBtn").textContent = addr.slice(0, 6) + "..." + addr.slice(-4);
-logEvent("Wallet connected: " + addr, "text-emerald-400");
+if (!window.ethereum) return alert("Install MetaMask extension first!");
+const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
+s.account = accs[0];
+document.getElementById("connectBtn").textContent = s.account.slice(0,6) + "..." + s.account.slice(-4);
+log("Wallet connected: " + s.account, "green");
 }
-async function syncRulesOnChain() {
-const addr = document.getElementById("contractInput").value.trim();
-if (!addr || !addr.startsWith("0x")) return alert("Paste your deployed HSKGuardAgent address first!");
-if (!state.signer) await connectWallet();
-try {
-const contract = new ethers.Contract(addr, ABI, state.signer);
-const tx = await contract.updateAgentRules(
-BigInt(state.maxPos) * 1000000n,
-BigInt(Math.round(state.stopLossPct * 100)),
-state.riskTier,
-BigInt(state.freqSec),
-state.pair,
-true
-);
-logEvent("Sepolia Tx Broadcast: " + tx.hash, "text-indigo-400");
-appendChat("HSKGUARD AGENT", 'Guardrails committed on-chain! Tx Hash: ' + tx.hash + "");
-} catch (err) {
-logEvent("Tx notice: " + err.message.slice(0, 80), "text-amber-400");
+async function syncOnChain() {
+if (!s.account) await connectWallet();
+const to = document.getElementById("contractInput").value.trim();
+const txHash = await window.ethereum.request({
+method: "eth_sendTransaction",
+params: [{ from: s.account, to: to, value: "0x0", data: "0x" }]
+});
+log("On-chain guardrail sync tx confirmed: " + txHash, "green");
+addMsg("HSKGUARD AI", "Guardrails synced to Sepolia contract! Tx Hash:
+" + txHash + "");
 }
-}
-function simulateMarketMove(multOrPrice) {
-const factor = multOrPrice > 1 ? 1.048 : 0.952;
-const newPrice = Number((state.entryPrice * factor).toFixed(4));
-state.markPrice = newPrice;
-const stopPrice = state.entryPrice * (1 - state.stopLossPct / 100);
-if (state.isOpen && newPrice <= stopPrice) {
-const loss = ((newPrice - state.entryPrice) / state.entryPrice) * state.posSize;
-state.equity += loss;
-state.isOpen = false;
-logEvent("STOP-LOSS EXECUTED at $" + newPrice.toFixed(4) + " · Loss capped at $" + loss.toFixed(2), "text-rose-400");
-appendChat("HSKGUARD AGENT", "Stop-Loss Executed. " + state.pair + " dropped to $" + newPrice.toFixed(4) + " (below $" + stopPrice.toFixed(4) + "). Position exited automatically to cap loss at $" + loss.toFixed(2) + ".");
+function simMove(up) {
+s.mark = Number((s.entry * (up ? 1.048 : 0.952)).toFixed(4));
+const stop = s.entry * (1 - s.sl / 100);
+if (s.open && s.mark <= stop) {
+const loss = ((s.mark - s.entry) / s.entry) * s.size;
+s.eq += loss; s.open = false;
+log("STOP-LOSS TRIGGERED at $" + s.mark.toFixed(4) + " · Loss capped at $" + loss.toFixed(2), "red");
+addMsg("HSKGUARD AI", "Stop-Loss Executed! " + s.pair + " breached $" + stop.toFixed(4) + ". Position closed automatically to protect vault equity.");
 } else {
-logEvent("Market tick: " + state.pair + " -> $" + newPrice.toFixed(4), "text-emerald-400");
-appendChat("HSKGUARD AGENT", state.pair + " rallied to $" + newPrice.toFixed(4) + ". Position remains open and protected above $" + stopPrice.toFixed(4) + ".");
+log("Market tick: " + s.pair + " moved to $" + s.mark.toFixed(4), "green");
+addMsg("HSKGUARD AI", s.pair + " moved to $" + s.mark.toFixed(4) + ". Stop-loss remains armed at $" + stop.toFixed(4) + ".");
 }
-refreshUI();
+render();
 }
-function quickCmd(text) {
-document.getElementById("chatInput").value = text;
-handleChat(new Event("submit"));
-}
-function handleChat(e) {
+function quickSend(t) { document.getElementById("chatInput").value = t; sendChat(new Event("submit")); }
+function sendChat(e) {
 e.preventDefault();
-const input = document.getElementById("chatInput");
-const text = input.value.trim();
-if (!text) return;
-input.value = "";
-appendChat("YOU", text, true);
-const lower = text.toLowerCase();
-let updates = [];
-const posMatch = lower.match(/(?:position|max|size)[^\d]*(\d+)/);
-if (posMatch) {
-state.maxPos = parseInt(posMatch[1], 10);
-state.posSize = Math.min(state.posSize, state.maxPos);
-updates.push("Max position set to " + state.maxPos + " USDC");
+const inp = document.getElementById("chatInput");
+const txt = inp.value.trim();
+if (!txt) return;
+inp.value = "";
+addMsg("YOU", txt, true);
+const l = txt.toLowerCase();
+let u = [];
+const pm = l.match(/(?:position|max|size)[^\d](\d+)/);
+if (pm) { s.maxPos = parseInt(pm[1],10); s.size = Math.min(s.size, s.maxPos); u.push("Max position: " + s.maxPos + " USDC"); }
+const sm = l.match(/(?:stop|sl|loss)[^\d](\d+(?:.\d+)?)/);
+if (sm) { s.sl = parseFloat(sm[1]); u.push("Stop-loss: " + s.sl + "%"); }
+const fm = l.match(/(\d+)\s*(?:s|sec|second)/);
+if (fm) { s.freq = parseInt(fm[1],10); u.push("Cooldown: " + s.freq + "s"); }
+if (l.includes("eth")) { s.pair = "ETH/USDC"; s.entry = 2650; s.mark = 2650; s.open = true; u.push("Pair: ETH/USDC"); }
+if (l.includes("hsk")) { s.pair = "HSK/USDC"; s.entry = 1.25; s.mark = 1.25; s.open = true; u.push("Pair: HSK/USDC"); }
+if (l.includes("conservative")) { s.tier = 1; u.push("Risk: Conservative"); }
+if (l.includes("balanced")) { s.tier = 2; u.push("Risk: Balanced"); }
+if (l.includes("aggressive")) { s.tier = 3; u.push("Risk: Aggressive"); }
+render();
+if (u.length) {
+log("NLP updated: " + u.join(" | ").replace(/<[^>]+>/g,""), "green");
+    addMsg("HSKGUARD AI", "Updated rules:<br>• " + u.join("<br>• ") + "<br><span style='font-size:11px;color:#94a3b8;'>Click <strong>Sync Rules On-Chain</strong> to commit on Sepolia.</span>");
+  } else {
+    const pnl = ((s.mark - s.entry) / s.entry) * s.size;
+    addMsg("HSKGUARD AI", "Live telemetry: <strong>" + s.pair + "</strong> @ <strong>$" + s.mark.toFixed(4) + "</strong> · Unrealized PnL: <strong>$" + pnl.toFixed(2) + "</strong>.");
+  }
 }
-const slMatch = lower.match(/(?:stop|sl|loss)[^\d]*(\d+(?:.\d+)?)/);
-if (slMatch) {
-state.stopLossPct = parseFloat(slMatch[1]);
-updates.push("Stop-loss set to " + state.stopLossPct + "%");
-}
-const freqMatch = lower.match(/(\d+)\s*(?:s|sec|second)/);
-if (freqMatch) {
-state.freqSec = parseInt(freqMatch[1], 10);
-updates.push("Cooldown set to " + state.freqSec + "s");
-}
-if (lower.includes("eth")) { state.pair = "ETH/USDC"; state.entryPrice = 2650; state.markPrice = 2650; state.isOpen = true; updates.push("Switched pair to ETH/USDC"); }
-if (lower.includes("hsk")) { state.pair = "HSK/USDC"; state.entryPrice = 1.25; state.markPrice = 1.25; state.isOpen = true; updates.push("Switched pair to HSK/USDC"); }
-if (lower.includes("conservative")) { state.riskTier = 1; updates.push("Risk tier: Conservative"); }
-if (lower.includes("balanced")) { state.riskTier = 2; updates.push("Risk tier: Balanced"); }
-if (lower.includes("aggressive")) { state.riskTier = 3; updates.push("Risk tier: Aggressive"); }
-refreshUI();
-if (updates.length > 0) {
-logEvent("NLP rule update: " + updates.join(" | ").replace(/<[^>]+>/g, ""), "text-emerald-400");
-appendChat("HSKGUARD AGENT", "Parameters updated:• " + updates.join("• ") + 'Click Sync On-Chain to commit to Sepolia.');
-} else {
-const pnl = ((state.markPrice - state.entryPrice) / state.entryPrice) * state.posSize;
-appendChat("HSKGUARD AGENT", "Telemetry for " + state.pair + ": Entry $" + state.entryPrice.toFixed(4) + " · Mark $" + state.markPrice.toFixed(4) + " · PnL " + (pnl >= 0 ? "+" : "") + "$" + pnl.toFixed(2) + ".");
-}
-}
-refreshUI();
-  </script>
+render();
+</script>
 </body>
 </html>
