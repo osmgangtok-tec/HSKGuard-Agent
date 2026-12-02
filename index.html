@@ -1,1 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HSKGuard AI — Autonomous Conversational Trading & Stop-Loss Agent</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://cloudflare.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold">HG</div>
+      <div>
+        <h1 class="text-lg font-bold tracking-tight">HSKGuard AI <span class="text-xs font-normal text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full ml-1">HSKSwap Autonomous Agent</span></h1>
+        <p class="text-xs text-slate-400">Conversational DEX Execution · Deterministic On-Chain Risk & Stop-Loss Guardrails</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="networkBadge" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">Sepolia Testnet</span>
+      <button id="connectBtn" onclick="connectWallet()" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition">
+        Connect MetaMask
+      </button>
+    </div>
+  </header>
 
+  <main class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-7 space-y-6">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Vault Equity (USDC)</div>
+          <div id="vaultEquity" class="text-xl font-bold text-white mt-1">1,000.00</div>
+          <div class="text-[11px] text-emerald-400 mt-1">Circle Sepolia USDC</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Real-Time PnL</div>
+          <div id="livePnl" class="text-xl font-bold text-emerald-400 mt-1">+$0.00 (0.00%)</div>
+          <div id="pairLabel" class="text-[11px] text-slate-400 mt-1">Pair: HSK/USDC</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Mark Price (<span id="tickerName">HSK</span>)</div>
+          <div id="markPrice" class="text-xl font-bold text-white mt-1">$1.2500</div>
+          <div id="stopTriggerLabel" class="text-[11px] text-rose-400 mt-1">Stop-Loss: $1.2125 (-3.0%)</div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Agent Status</div>
+          <div id="agentStatus" class="text-xl font-bold text-emerald-400 mt-1">ARMED</div>
+          <div id="riskLabel" class="text-[11px] text-slate-400 mt-1">Risk: Balanced · Cooldown 60s</div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold text-sm uppercase tracking-wider text-slate-300">On-Chain Risk Parameters & Live HSKSwap Position</h2>
+          <span class="text-xs text-slate-400 font-mono" id="contractDisplay">Contract: 0x0565...1BFE</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm bg-slate-950/70 p-4 rounded-lg border border-slate-800">
+          <div>
+            <span class="text-xs text-slate-500 block">Max Position</span>
+            <span id="cfgMaxPos" class="font-semibold text-slate-200">250 USDC</span>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 block">Stop-Loss Rule</span>
+            <span id="cfgStopLoss" class="font-semibold text-rose-400">3.00% (300 bps)</span>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 block">Risk Appetite</span>
+            <span id="cfgRisk" class="font-semibold text-amber-400">Balanced (Tier 2)</span>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 block">Trade Frequency</span>
+            <span id="cfgFreq" class="font-semibold text-sky-400">Every 60 sec</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="text-xs text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="pb-2">Asset Pair</th>
+                <th class="pb-2">Side</th>
+                <th class="pb-2">Position Size</th>
+                <th class="pb-2">Entry Price</th>
+                <th class="pb-2">Stop Price</th>
+                <th class="pb-2">State</th>
+              </tr>
+            </thead>
+            <tbody id="positionRow" class="divide-y divide-slate-800/60 text-slate-200">
+              <tr>
+                <td class="py-3 font-medium">HSK/USDC</td>
+                <td class="py-3 text-emerald-400">LONG (HSKSwap)</td>
+                <td class="py-3" id="posSize">200.00 USDC</td>
+                <td class="py-3" id="posEntry">$1.2500</td>
+                <td class="py-3 text-rose-400" id="posStop">$1.2125</td>
+                <td class="py-3"><span id="posStateBadge" class="px-2 py-0.5 text-xs rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ACTIVE</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800 flex flex-wrap items-center gap-3">
+          <input id="contractInput" type="text" value="0x056546e4464638CA8C714057334CFC31ADa61BFE" class="flex-1 min-w-[240px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500" />
+          <button onclick="syncRulesOnChain()" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold transition">
+            Sync Rules On-Chain
+          </button>
+          <button onclick="simulateMarketMove(1.31)" class="px-3 py-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">
+            Simulate +4.8% Pump
+          </button>
+          <button onclick="simulateMarketMove(1.19)" class="px-3 py-2 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 text-xs font-semibold transition">
+            Simulate -4.8% Drop (Trigger Stop-Loss)
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Autonomous Agent Audit Log</h3>
+        <div id="auditLog" class="space-y-2 text-xs font-mono text-slate-300 max-h-40 overflow-y-auto">
+          <div class="text-emerald-400">[SYSTEM] HSKGuard Autonomous Agent initialized on Ethereum Sepolia (0x056546e4464638CA8C714057334CFC31ADa61BFE).</div>
+          <div class="text-slate-400">[GUARDRAIL] Enforcing max position = 250 USDC, stop-loss = 3.00%, target = HSK/USDC.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl flex flex-col h-[640px]">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="font-semibold text-sm">Conversational Agent Terminal</h2>
+          <p class="text-xs text-slate-400">Adjust stop-loss, position size, risk appetite, or asset in plain English</p>
+        </div>
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      </div>
+
+      <div id="chatBox" class="flex-1 p-4 overflow-y-auto space-y-3 text-sm">
+        <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-slate-200">
+          <span class="text-xs font-bold text-emerald-400 block mb-1">HSKGuard AI</span>
+          Ready. I am monitoring <strong>HSK/USDC</strong> on HSKSwap with a <strong>250 USDC</strong> max position cap and a strict <strong>3.0% stop-loss</strong>. Try telling me:<br/>
+          <span class="text-xs text-slate-400 block mt-1">• "Set max position to 400 USDC and stop loss to 2.5%"<br/>• "Switch target asset to ETH/USDC with aggressive risk"<br/>• "Show current PnL and open position"</span>
+        </div>
+      </div>
+
+      <div class="px-4 py-2 border-t border-slate-800/70 flex flex-wrap gap-1.5">
+        <button onclick="quickCmd('Set max position to 400 USDC and stop loss to 2%')" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-md text-slate-300">Max 400 USDC · 2% SL</button>
+        <button onclick="quickCmd('Switch asset to ETH/USDC and aggressive risk every 30s')" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-md text-slate-300">ETH/USDC · Aggressive</button>
+        <button onclick="quickCmd('Status and real-time PnL')" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-md text-slate-300">Check PnL</button>
+      </div>
+
+      <form onsubmit="handleChat(event)" class="p-3 border-t border-slate-800 flex gap-2">
+        <input id="chatInput" type="text" placeholder="Tell HSKGuard how to trade or adjust risk..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition">Send</button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const ABI = [
+Use code with caution.
+"function updateAgentRules(uint256 _maxPositionSize, uint256 _stopLossBps, uint8 _riskAppetite, uint256 _tradeFrequencySec, string calldata _targetAsset, bool _active) external",
+"function executeAutonomousEntry(uint256 sizeUsdc, uint256 currentPrice) external",
+"function evaluateMarketAndSettle(uint256 livePrice) external"
+];
+let state = {
+equity: 1000.0,
+maxPos: 250,
+stopLossPct: 3.0,
+riskTier: 2,
+freqSec: 60,
+pair: "HSK/USDC",
+entryPrice: 1.25,
+markPrice: 1.25,
+posSize: 200,
+isOpen: true,
+signer: null
+};
+function logEvent(msg, color = "text-slate-300") {
+const log = document.getElementById("auditLog");
+const line = document.createElement("div");
+line.className = color;
+line.textContent = [${new Date().toLocaleTimeString()}] ${msg};
+log.prepend(line);
+}
+function appendChat(sender, html, isUser = false) {
+const box = document.getElementById("chatBox");
+const div = document.createElement("div");
+div.className = isUser
+? "bg-emerald-500/15 border border-emerald-500/30 rounded-xl p-3 text-slate-100 ml-8"
+: "bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-slate-200 mr-6";
+div.innerHTML = <span class="text-xs font-bold ${isUser ? 'text-emerald-300' : 'text-emerald-400'} block mb-1">${sender}</span>${html};
+box.appendChild(div);
+box.scrollTop = box.scrollHeight;
+}
+function refreshUI() {
+const stopPrice = state.entryPrice * (1 - state.stopLossPct / 100);
+const pnl = state.isOpen ? ((state.markPrice - state.entryPrice) / state.entryPrice) * state.posSize : 0;
+const pnlPct = state.isOpen ? ((state.markPrice - state.entryPrice) / state.entryPrice) * 100 : 0;
+document.getElementById("vaultEquity").textContent = state.equity.toFixed(2);
+const pnlEl = document.getElementById("livePnl");
+pnlEl.textContent = ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} (${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%);
+pnlEl.className = text-xl font-bold mt-1 ${pnl >= 0 ? 'text-emerald-400' : 'text-rose-400'};
+document.getElementById("pairLabel").textContent = Pair: ${state.pair};
+document.getElementById("tickerName").textContent = state.pair.split("/")[0];
+document.getElementById("markPrice").textContent = $${state.markPrice.toFixed(4)};
+document.getElementById("stopTriggerLabel").textContent = Stop-Loss: $${stopPrice.toFixed(4)} (-${state.stopLossPct.toFixed(1)}%);
+const riskNames = { 1: "Conservative (Tier 1)", 2: "Balanced (Tier 2)", 3: "Aggressive (Tier 3)" };
+document.getElementById("riskLabel").textContent = Risk: ${riskNames[state.riskTier].split(" ")[0]} · Cooldown ${state.freqSec}s;
+document.getElementById("cfgMaxPos").textContent = ${state.maxPos} USDC;
+document.getElementById("cfgStopLoss").textContent = ${state.stopLossPct.toFixed(2)}% (${Math.round(state.stopLossPct * 100)} bps);
+document.getElementById("cfgRisk").textContent = riskNames[state.riskTier];
+document.getElementById("cfgFreq").textContent = Every ${state.freqSec} sec;
+document.getElementById("posSize").textContent = ${state.posSize.toFixed(2)} USDC;
+document.getElementById("posEntry").textContent = $${state.entryPrice.toFixed(4)};
+document.getElementById("posStop").textContent = $${stopPrice.toFixed(4)};
+document.getElementById("posStateBadge").textContent = state.isOpen ? "ACTIVE" : "STOPPED / CLOSED";
+document.getElementById("posStateBadge").className = state.isOpen
+? "px-2 py-0.5 text-xs rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+: "px-2 py-0.5 text-xs rounded bg-rose-500/15 text-rose-400 border border-rose-500/30";
+}
+async function connectWallet() {
+if (!window.ethereum) return alert("MetaMask not detected!");
+const provider = new ethers.BrowserProvider(window.ethereum);
+state.signer = await provider.getSigner();
+const addr = await state.signer.getAddress();
+document.getElementById("connectBtn").textContent = ${addr.slice(0, 6)}...${addr.slice(-4)};
+logEvent(Wallet connected: ${addr}, "text-emerald-400");
+}
+async function syncRulesOnChain() {
+const addr = document.getElementById("contractInput").value.trim();
+if (!addr || !addr.startsWith("0x")) return alert("Paste your deployed HSKGuardAgent address first!");
+if (!state.signer) await connectWallet();
+document.getElementById("contractDisplay").textContent = Contract: ${addr.slice(0, 8)}...${addr.slice(-6)};
+try {
+const contract = new ethers.Contract(addr, ABI, state.signer);
+const tx = await contract.updateAgentRules(
+BigInt(state.maxPos) * 1000000n,
+BigInt(Math.round(state.stopLossPct * 100)),
+state.riskTier,
+BigInt(state.freqSec),
+state.pair,
+true
+);
+logEvent(Tx sent to Sepolia: ${tx.hash}, "text-indigo-400");
+appendChat("HSKGuard AI", On-chain guardrail update submitted! Tx Hash: <code class="text-xs text-emerald-300">${tx.hash}</code>);
+} catch (err) {
+logEvent(Tx notice: ${err.message.slice(0, 80)}, "text-amber-400");
+}
+}
+function simulateMarketMove(newPrice) {
+state.markPrice = newPrice;
+const stopPrice = state.entryPrice * (1 - state.stopLossPct / 100);
+if (state.isOpen && newPrice <= stopPrice) {
+const loss = ((newPrice - state.entryPrice) / state.entryPrice) * state.posSize;
+state.equity += loss;
+state.isOpen = false;
+logEvent(STOP-LOSS TRIGGERED at $${newPrice.toFixed(4)}! Protected capital; realized PnL: $${loss.toFixed(2)}, "text-rose-400");
+appendChat("HSKGuard AI", 🚨 <strong>Stop-Loss Executed!</strong> ${state.pair} dropped to <strong>$${newPrice.toFixed(4)}</strong> (breaching your $${stopPrice.toFixed(4)} limit). Position closed automatically to cap loss at <strong>$${loss.toFixed(2)}</strong>.);
+} else {
+logEvent(Market tick: ${state.pair} moved to $${newPrice.toFixed(4)}, "text-emerald-400");
+appendChat("HSKGuard AI", 📈 ${state.pair} moved to <strong>$${newPrice.toFixed(4)}</strong>. Position remains protected above stop-loss ($${stopPrice.toFixed(4)}).);
+}
+refreshUI();
+}
+function quickCmd(text) {
+document.getElementById("chatInput").value = text;
+handleChat(new Event("submit"));
+}
+function handleChat(e) {
+e.preventDefault();
+const input = document.getElementById("chatInput");
+const text = input.value.trim();
+if (!text) return;
+input.value = "";
+appendChat("You", text, true);
+const lower = text.toLowerCase();
+let updates = [];
+const posMatch = lower.match(/(?:position|max|size)[^\d]*(\d+)/);
+if (posMatch) {
+state.maxPos = parseInt(posMatch[1], 10);
+        updates.push("Max position set to <strong>" + state.maxPos + " USDC</strong>");
+      }
+
+      const slMatch = lower.match(/(?:stop|sl|loss)[^\d]*(\d+(?:\.\d+)?)/);
+      if (slMatch) {
+        state.stopLossPct = parseFloat(slMatch[1]);
+        updates.push("Stop-loss tightened to <strong>" + state.stopLossPct + "%</strong>");
+      }
+
+      const freqMatch = lower.match(/(\d+)\s*(?:s|sec|second)/);
+      if (freqMatch) {
+        state.freqSec = parseInt(freqMatch[1], 10);
+        updates.push("Trade cooldown set to <strong>" + state.freqSec + "s</strong>");
+      }
+
+      if (lower.includes("eth")) { state.pair = "ETH/USDC"; state.entryPrice = 2650; state.markPrice = 2650; state.isOpen = true; updates.push("Target asset switched to <strong>ETH/USDC</strong>"); }
+      if (lower.includes("hsk")) { state.pair = "HSK/USDC"; state.entryPrice = 1.25; state.markPrice = 1.25; state.isOpen = true; updates.push("Target asset switched to <strong>HSK/USDC</strong>"); }
+      if (lower.includes("conservative")) { state.riskTier = 1; updates.push("Risk appetite: <strong>Conservative</strong>"); }
+      if (lower.includes("balanced")) { state.riskTier = 2; updates.push("Risk appetite: <strong>Balanced</strong>"); }
+      if (lower.includes("aggressive")) { state.riskTier = 3; updates.push("Risk appetite: <strong>Aggressive</strong>"); }
+
+      refreshUI();
+
+      if (updates.length > 0) {
+        logEvent("AI parsed natural-language update: " + updates.join(" | ").replace(/<[^>]+>/g, ""), "text-emerald-400");
+        appendChat("HSKGuard AI", "Updated parameters:<br/>• " + updates.join("<br/>• ") + '<br/><span class="text-xs text-slate-400 mt-1 block">Click <strong>Sync Rules On-Chain</strong> to commit these guardrails to Sepolia.</span>');
+      } else {
+        const pnl = ((state.markPrice - state.entryPrice) / state.entryPrice) * state.posSize;
+        appendChat("HSKGuard AI", "Live telemetry for <strong>" + state.pair + "</strong>: Entry <strong>$" + state.entryPrice.toFixed(4) + "</strong>, Mark <strong>$" + state.markPrice.toFixed(4) + "</strong>, Unrealized PnL <strong>" + (pnl >= 0 ? "+" : "") + "$" + pnl.toFixed(2) + "</strong>. Stop-loss armed at <strong>" + state.stopLossPct + "%</strong>.");
+      }
+    }
+
+    refreshUI();
+
+  </script>
+</body>
+</html>
